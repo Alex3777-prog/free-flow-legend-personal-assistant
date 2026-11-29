@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import UserDict
 from datetime import date
+
 from .fields import Name, Phone, Birthday, Email, Address, DATE_FORMAT
 
 
@@ -17,7 +18,7 @@ class Record:
     from fields.py.
     """
 
-    def __init__(self, name: str):
+    def __init__(self, name: str) -> None:
         """Create a contact with a validated name and no other data."""
         self.name = Name(name)
         self.phones: list[Phone] = []
@@ -65,10 +66,6 @@ class Record:
         """Set the email, replacing the old one if there is one."""
         self.email = Email(email)
 
-    def edit_email(self, new_email: str) -> None:
-        """Replace the email with a new validated one."""
-        self.email = Email(new_email)
-
     def remove_email(self) -> None:
         """Remove the email; raise ValueError if it is not set."""
         if self.email is None:
@@ -78,10 +75,6 @@ class Record:
     def add_address(self, address: str) -> None:
         """Set the address, replacing the old one if there is one."""
         self.address = Address(address)
-
-    def edit_address(self, new_address: str) -> None:
-        """Replace the address with a new validated one."""
-        self.address = Address(new_address)
 
     def remove_address(self) -> None:
         """Remove the address; raise ValueError if it is not set."""
@@ -106,7 +99,7 @@ class Record:
 
         return False
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return all contact data as one line of text."""
         phones = "; ".join(p.value for p in self.phones) or "not specified"
         birthday = self.birthday or "not specified"

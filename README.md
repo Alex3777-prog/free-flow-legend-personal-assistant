@@ -38,6 +38,7 @@ Tags are case-insensitive, and the `#` prefix is optional: `#Python`, `python`, 
 - Emails must have a valid format, for example `user@example.com`.
 - Birthdays use the `DD.MM.YYYY` format and cannot be in the future.
 - Check command arguments and handle invalid commands.
+- Suggest the closest commands for a mistyped command, for example `phon` → `phone`.
 - Display meaningful error messages when an operation cannot be completed.
 
 ### Data Persistence

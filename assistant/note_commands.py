@@ -99,8 +99,7 @@ def search_notes(args: list[str], notebook: NoteBook) -> str:
     results = notebook.search_by_text(query)
     if not results:
         return "No notes found."
-    else:
-        return format_notes(results)
+    return format_notes(results)
 
 
 @input_error
@@ -137,8 +136,7 @@ def search_by_tag(args: list[str], notebook: NoteBook) -> str:
     results = notebook.search_by_tag(args[0])
     if not results:
         return "No notes found with this tag."
-    else:
-        return format_notes(results)
+    return format_notes(results)
 
 
 @input_error
@@ -150,8 +148,7 @@ def sort_notes_by_tag(args: list[str], notebook: NoteBook) -> str:
     check_args(args, 0, "sort-notes")
     if not notebook:
         return "Notebook is empty."
-    else:
-        return format_notes(notebook.sort_by_tags())
+    return format_notes(notebook.sort_by_tags())
 
 
 def format_notes(notes: list[Note]) -> str:

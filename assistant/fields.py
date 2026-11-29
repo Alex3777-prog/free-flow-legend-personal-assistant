@@ -5,7 +5,8 @@ with a message for the user if the value is invalid.
 """
 
 import re
-from datetime import datetime
+from datetime import date, datetime
+from typing import Any
 
 
 DATE_FORMAT = "%d.%m.%Y"
@@ -19,11 +20,11 @@ EMAIL_PATTERN = (
 class Field:
     """Base class for a contact field that stores one value."""
 
-    def __init__(self, value):
+    def __init__(self, value: Any) -> None:
         """Store the value as is; subclasses validate it first."""
         self.value = value
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return the value as text."""
         return str(self.value)
 
@@ -31,7 +32,7 @@ class Field:
 class Name(Field):
     """Contact name; must not be empty."""
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         """Strip spaces and raise ValueError if the name is empty."""
         value = value.strip()
         if not value:
@@ -42,8 +43,9 @@ class Name(Field):
 class Phone(Field):
     """Phone number of exactly 10 digits."""
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         """Raise ValueError unless the value is exactly 10 digits."""
+        value = value.strip()
         if not re.fullmatch(r"[0-9]{10}", value):
             raise ValueError("Phone number must contain exactly 10 digits.")
         super().__init__(value)
@@ -52,12 +54,13 @@ class Phone(Field):
 class Birthday(Field):
     """Birthday stored as a datetime; entered and shown as DD.MM.YYYY."""
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         """Parse a DD.MM.YYYY date and validate it.
 
         Raise ValueError for a wrong format, a date that does not exist,
         or a date in the future.
         """
+        value = value.strip()
         try:
             birthday = datetime.strptime(value, DATE_FORMAT)
         except ValueError:
@@ -65,11 +68,11 @@ class Birthday(Field):
             if re.fullmatch(r"[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}", value):
                 raise ValueError(f"Date {value} does not exist.") from None
             raise ValueError("Invalid date format. Use DD.MM.YYYY.") from None
-        if birthday > datetime.today():
+        if birthday.date() > date.today():
             raise ValueError("Birthday cannot be in the future.")
         super().__init__(birthday)
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return the date as DD.MM.YYYY."""
         return self.value.strftime(DATE_FORMAT)
 
@@ -77,7 +80,7 @@ class Birthday(Field):
 class Email(Field):
     """Email address like user@example.com, stored in lowercase."""
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         """Raise ValueError if the value does not look like an email."""
         value = value.strip()
         if not re.fullmatch(EMAIL_PATTERN, value):
@@ -88,7 +91,7 @@ class Email(Field):
 class Address(Field):
     """Free-text address; must not be empty."""
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         """Strip spaces and raise ValueError if the address is empty."""
         value = value.strip()
         if not value:

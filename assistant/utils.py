@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from functools import wraps
-from rich.console import Console
+from typing import Any
+
+from rich.console import Console, RenderableType
 
 
-def input_error(func):
+def input_error(func: Callable[..., str]) -> Callable[..., str]:
     """Turn expected user errors raised by a handler into a message."""
 
     @wraps(func)
-    def inner(*args, **kwargs):
+    def inner(*args: Any, **kwargs: Any) -> str:
         try:
             return func(*args, **kwargs)
         except ValueError as error:
@@ -69,7 +71,7 @@ def ask(
 console = Console()
 
 
-def render(renderable) -> str:
+def render(renderable: RenderableType) -> str:
     """Render a rich object, such as a table, to a string for printing.
 
     Handlers return text and main.py prints it, so tables are captured
