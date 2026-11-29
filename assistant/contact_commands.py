@@ -254,7 +254,7 @@ def change_email(args: list[str], book: AddressBook) -> str:
     record = get_record(book, name)
     if record.email is None:
         raise ValueError("Email is not specified. Use 'add-email' first.")
-    record.edit_email(new_email)
+    record.add_email(new_email)
     return "Email updated."
 
 
@@ -311,7 +311,7 @@ def change_address(args: list[str], book: AddressBook) -> str:
     if record.address is None:
         raise ValueError("Address is not specified. Use 'add-address' first.")
     new_address = ask("Address", validator=Address, required=True)
-    record.edit_address(new_address)
+    record.add_address(new_address)
     return "Address updated."
 
 

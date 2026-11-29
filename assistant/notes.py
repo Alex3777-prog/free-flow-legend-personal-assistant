@@ -12,7 +12,7 @@ class Note:
     Tags are stored in lowercase without the leading "#".
     """
 
-    def __init__(self, note_id: int, text: str):
+    def __init__(self, note_id: int, text: str) -> None:
         """Create a note; raise ValueError if the text is empty."""
         self.text = text.strip()
         self.id = note_id
@@ -20,27 +20,25 @@ class Note:
         if not self.text:
             raise ValueError("Note text cannot be empty.")
 
-    def edit_text(self, new_text: str):
+    def edit_text(self, new_text: str) -> None:
         """Replace the note text; raise ValueError if it is empty."""
         if not new_text.strip():
             raise ValueError("Note text cannot be empty.")
         self.text = new_text.strip()
 
-    def add_tag(self, tag: str):
+    def add_tag(self, tag: str) -> None:
         """Add a tag; raise ValueError if the note already has it."""
         normalized_tag = self.normalize_tag(tag)
         if normalized_tag in self.tags:
             raise ValueError("This tag is already assigned to the note.")
-        else:
-            self.tags.append(normalized_tag)
+        self.tags.append(normalized_tag)
 
-    def remove_tag(self, tag: str):
+    def remove_tag(self, tag: str) -> None:
         """Remove a tag; raise ValueError if the note does not have it."""
         normalized_tag = self.normalize_tag(tag)
-        if normalized_tag in self.tags:
-            self.tags.remove(normalized_tag)
-        else:
+        if normalized_tag not in self.tags:
             raise ValueError("Tag not found.")
+        self.tags.remove(normalized_tag)
 
     @staticmethod
     def normalize_tag(tag: str) -> str:
@@ -58,7 +56,7 @@ class Note:
             )
         return normalized_tag
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return the note and its tags as one line of text."""
         if not self.tags:
             return f"ID: {self.id} {self.text}"
@@ -69,7 +67,7 @@ class Note:
 class NoteBook(UserDict):
     """All notes, keyed by ID. IDs only grow and are never reused."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Create an empty notebook; the first note gets ID 1."""
         super().__init__()
         self.next_id = 1
@@ -85,7 +83,7 @@ class NoteBook(UserDict):
         """Return the note with this ID, or None."""
         return self.data.get(note_id)
 
-    def delete(self, note_id: int):
+    def delete(self, note_id: int) -> None:
         """Delete a note by ID; raise ValueError if it does not exist."""
         if note_id not in self.data:
             raise ValueError(f"Note with ID {note_id} not found.")

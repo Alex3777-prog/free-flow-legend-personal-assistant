@@ -4,8 +4,10 @@ Loads the data at startup, sends each command to its handler, prints the
 result, and saves the data after every command.
 """
 
+from difflib import get_close_matches
+
 from .utils import parse_input
-from .storage import save_data, load_data, STORAGE_FILE
+from .storage import LOAD_ERRORS, save_data, load_data, STORAGE_FILE
 from .contacts import AddressBook
 from .notes import NoteBook
 from .contact_commands import (
@@ -60,15 +62,15 @@ Contacts:
   remove-phone <name> <phone>         Remove a phone number
   phone <name>                        Show contact's phones
   all                                 Show all contacts
-  search-contact <query>              Search by name, phone, email or address
-  rename-contact <name>               Rename a contact (asks for the new name)
+  search-contact <query>              Search by name, phone, email, address
+  rename-contact <name>               Rename a contact (asks for new name)
   delete-contact <name>               Delete a contact
 
 Birthdays:
   add-birthday <name> <DD.MM.YYYY>    Add or update a birthday
   show-birthday <name>                Show contact's birthday
   remove-birthday <name>              Remove a birthday
-  birthdays [days]                    Birthdays in the next N days (default 7)
+  birthdays [days]                    Birthdays in next N days (default 7)
 
 Email:
   add-email <name> <email>            Add or update an email
@@ -77,8 +79,8 @@ Email:
   remove-email <name>                 Remove an email
 
 Address:
-  add-address <name>                  Add or update an address (asks for it)
-  change-address <name>               Change an existing address (asks for it)
+  add-address <name>                  Add or update address (asks for it)
+  change-address <name>               Change the address (asks for it)
   show-address <name>                 Show contact's address
   remove-address <name>               Remove an address
 
@@ -148,6 +150,33 @@ NOTE_COMMANDS = {
     "sort-notes": sort_notes_by_tag,
 }
 
+ALL_COMMANDS = [
+    *GENERAL_COMMANDS, *CONTACT_COMMANDS, *NOTE_COMMANDS, *EXIT_COMMANDS
+]
+
+
+def unknown_command(command: str) -> str:
+    """Return a message for an unknown command with the closest matches.
+
+    difflib finds up to three similar command names, so a typo such as
+    "phon" or "birthday" points the user to the right command. If none
+    is close, words of the command names are compared instead, so a
+    keyword such as "sort" or "emial" still gets a suggestion.
+    """
+    matches = get_close_matches(command, ALL_COMMANDS, n=3, cutoff=0.6)
+    if not matches:
+        matches = [
+            name for name in ALL_COMMANDS
+            if get_close_matches(command, name.split("-"), cutoff=0.8)
+        ][:3]
+    if not matches:
+        return (
+            f"Unknown command '{command}'. "
+            "Type 'help' to see available commands."
+        )
+    suggestions = ", ".join(matches)
+    return f"Unknown command '{command}'. Did you mean: {suggestions}?"
+
 
 def execute(
     command: str, args: list[str], book: AddressBook, notebook: NoteBook
@@ -159,7 +188,7 @@ def execute(
         return CONTACT_COMMANDS[command](args, book)
     if command in NOTE_COMMANDS:
         return NOTE_COMMANDS[command](args, notebook)
-    return "Invalid command. Type 'help' to see available commands."
+    return unknown_command(command)
 
 
 def save(book: AddressBook, notebook: NoteBook) -> None:
@@ -174,7 +203,7 @@ def main() -> None:
     """Run the assistant: load data, then handle commands until exit."""
     try:
         book, notebook = load_data()
-    except Exception as error:
+    except LOAD_ERRORS as error:
         # Abort without saving so a damaged file is not overwritten.
         print(f"Failed to load data from {STORAGE_FILE}: {error}")
         return
